@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jawad150.github.io/liveglass/sitemap.xml

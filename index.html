@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LiveGlass · Live Instagram Studio</title>
+  <meta name="description" content="LiveGlass: a cinematic, real-time Instagram analytics dashboard with live follower counter, Reels launch tracking, viral radar and animated desktop notifications. Self-hosted, open source.">
+  <meta name="theme-color" content="#070708">
+  <meta name="keywords" content="instagram analytics dashboard, real-time instagram follower counter, live follower count, instagram graph api, reels analytics, instagram insights, creator tools, self-hosted, open source">
+  <link rel="canonical" href="https://jawad150.github.io/liveglass/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LiveGlass">
+  <meta property="og:title" content="LiveGlass · Real-time Instagram analytics dashboard">
+  <meta property="og:description" content="Live follower counter, Reels launch tracking, viral radar and animated desktop alerts. Free, open source and self-hosted.">
+  <meta property="og:url" content="https://jawad150.github.io/liveglass/">
+  <meta property="og:image" content="https://jawad150.github.io/liveglass/og.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LiveGlass · Real-time Instagram analytics dashboard">
+  <meta name="twitter:description" content="Live follower counter, Reels launch tracking, viral radar and animated desktop alerts. Free, open source and self-hosted.">
+  <meta name="twitter:image" content="https://jawad150.github.io/liveglass/og.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LiveGlass","applicationCategory":"BusinessApplication","operatingSystem":"Windows, macOS, Linux","description":"A cinematic, real-time Instagram analytics dashboard with a live follower counter, Reels launch tracking, viral radar and animated desktop notifications.","url":"https://jawad150.github.io/liveglass/","codeRepository":"https://github.com/jawad150/liveglass","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4ecdc'/%3E%3Cstop offset='1' stop-color='%23ad9467'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070708'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='url(%23g)'%3ELG%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="wordmark" id="wordmark">LiveGlass</div>
+      <div class="eyebrow" id="tagline">Instagram <span class="sep">·</span> Live Studio</div>
+    </div>
+
+    <a class="profile" id="profile" target="_blank" rel="noopener">
+      <span class="avatar"><img id="avatar" alt="" hidden><span id="avatarFallback">LG</span></span>
+      <span class="who"><span class="handle" id="handle">@—</span><span class="pname" id="pname">Connecting…</span></span>
+    </a>
+
+    <div class="seg-ctl" id="range" role="tablist" aria-label="Time range">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button role="tab" data-range="today">Today</button>
+      <button role="tab" data-range="d7">7 days</button>
+      <button role="tab" data-range="d30">30 days</button>
+    </div>
+
+    <div class="live-wrap">
+      <div class="live-pill" id="livePill"><span class="dot"></span><span id="liveLabel">Connecting</span></div>
+      <div class="countdown" id="countdown" title="Next refresh">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15"/><circle class="ring" id="cdRing" cx="18" cy="18" r="15"/></svg>
+        <span id="cdText">5</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="icon-btn" id="recapBtn" title="Daily recap" aria-label="Open daily recap"></button>
+      <button class="icon-btn" id="notifBtn" aria-expanded="false" aria-controls="drawer" title="Notifications"><span class="count-badge" id="notifCount"></span></button>
+      <button class="icon-btn" id="soundBtn" aria-pressed="false" title="Sound on new followers and alerts"></button>
+      <button class="icon-btn" id="counterBtn" title="Counter mode (F)"></button>
+    </div>
+  </header>
+
+  <div class="banner glass" id="banner" hidden></div>
+
+  <main class="grid">
+    <h2 class="section-title"><span class="ch">01</span>Overview</h2>
+
+    <!-- Followers hero -->
+    <section class="card glass hero span-7" id="heroCard">
+      <span class="flare" aria-hidden="true"></span>
+      <div class="card-head">
+        <span class="label">Live followers</span>
+        <span class="sub" id="heroUpdated"></span>
+      </div>
+      <div class="odo-wrap"><div class="odometer" id="odo" aria-live="off"></div><div class="float-layer" id="floatLayer"></div></div>
+      <div class="hero-chips">
+        <span class="chip" id="chipToday"></span>
+        <span class="chip" id="chipSession"></span>
+        <span class="chip" id="chipFollows"></span>
+      </div>
+      <div class="spark-head"><span class="mini-label" id="sparkLabel">Live trend</span><span class="mini-label" id="sparkRange"></span></div>
+      <div class="hero-spark" id="heroSpark"></div>
+      <div class="hero-foot">
+        <div><span class="mini-label">Following</span><span class="mini-val" id="following">—</span></div>
+        <div><span class="mini-label">Posts</span><span class="mini-val" id="posts">—</span></div>
+        <div><span class="mini-label">Account</span><span class="mini-val" id="acctType">—</span></div>
+      </div>
+    </section>
+
+    <!-- Views -->
+    <section class="card glass span-5 views-card">
+      <div class="card-head"><span class="label">Views</span><span class="sub" id="viewsRange"></span></div>
+      <div class="big-num" id="viewsBig">—</div>
+      <div class="delta" id="viewsDelta"></div>
+      <div class="block"><div class="block-title">Followers vs non-followers</div><div id="viewsFollow"></div></div>
+      <div class="block"><div class="block-title">By content type</div><div id="viewsType"></div></div>
+    </section>
+
+    <!-- KPI tiles -->
+    <section class="kpis span-12" id="kpis" aria-label="Key metrics"></section>
+
+    <h2 class="section-title"><span class="ch">02</span>Growth &amp; alerts</h2>
+
+    <!-- Launch Control -->
+    <section class="card glass span-12 launch-card" id="launchCard">
+      <span class="flare" aria-hidden="true"></span>
+      <div class="card-head">
+        <span class="label">Launch Control</span>
+        <div class="head-tools"><div class="launch-tabs" id="launchTabs" role="tablist" aria-label="Recent launches"></div><span class="sub" id="launchSub"></span></div>
+      </div>
+      <div id="launchBody"></div>
+    </section>
+
+    <!-- Viral radar -->
+    <section class="card glass span-8" id="radarCard">
+      <div class="card-head">
+        <span class="label">Viral radar</span>
+        <span class="sub" id="radarSub"></span>
+      </div>
+      <div class="radar-base" id="radarBase"></div>
+      <div class="radar" id="radar"></div>
+    </section>
+
+    <!-- Follower goal -->
+    <section class="card glass span-4" id="goalCard">
+      <div class="card-head"><span class="label">Follower goal</span><span class="sub" id="goalSub"></span></div>
+      <div class="goal">
+        <div class="goal-ring">
+          <svg viewBox="0 0 128 128" aria-hidden="true"><circle class="track" cx="64" cy="64" r="56"/><circle class="prog" id="goalProg" cx="64" cy="64" r="56"/></svg>
+          <div class="center"><span class="pct" id="goalPct">—</span><span class="of" id="goalOf"></span></div>
+        </div>
+        <div class="goal-rows" id="goalRows"></div>
+      </div>
+      <form class="goal-edit" id="goalForm">
+        <label class="sr-only" for="goalInput">Follower goal</label>
+        <input id="goalInput" type="number" min="1" step="1" inputmode="numeric" placeholder="Goal">
+        <button class="ghost sm" type="submit">Set goal</button>
+        <button class="ghost sm" type="button" id="goalAuto">Next milestone</button>
+      </form>
+    </section>
+
+    <!-- Follower conversion -->
+    <section class="card glass span-4">
+      <div class="card-head"><span class="label">Follower conversion</span><span class="sub" id="convSub"></span></div>
+      <div class="conv-top"><span class="big-num sm" id="convBig">—</span><span class="conv-unit">follows per 1,000 views</span></div>
+      <div class="delta" id="convDelta"></div>
+      <div class="block"><div class="block-title">Per day · follows per 1,000 views</div><div class="chart" id="convChart"></div></div>
+      <div class="note" id="convNote"></div>
+    </section>
+
+    <!-- Growth -->
+    <section class="card glass span-4">
+      <div class="card-head">
+        <span class="label">Follower growth</span>
+        <button class="ghost" data-table="growth" aria-pressed="false">Table</button>
+      </div>
+      <div class="trio">
+        <div><span class="mini-label">Follows</span><span class="mini-val" id="fuFollows">—</span></div>
+        <div><span class="mini-label">Unfollows</span><span class="mini-val" id="fuUnfollows">—</span></div>
+        <div><span class="mini-label">Net</span><span class="mini-val" id="fuNet">—</span></div>
+      </div>
+      <div class="block-title">New followers per day</div>
+      <div class="chart" id="growthChart"></div>
+    </section>
+
+    <!-- Live activity -->
+    <section class="card glass span-4 feed-card">
+      <div class="card-head"><span class="label">Live activity</span><span class="sub" id="feedSub"></span></div>
+      <ol class="feed" id="feed"></ol>
+    </section>
+
+    <h2 class="section-title"><span class="ch">03</span>Performance</h2>
+
+    <!-- Performance -->
+    <section class="card glass span-8">
+      <div class="card-head">
+        <span class="label">Performance</span>
+        <div class="head-tools"><span class="sub" id="perfSub"></span><button class="ghost" data-table="perf" aria-pressed="false">Table</button></div>
+      </div>
+      <div class="legend inline" id="perfLegend"></div>
+      <div class="chart" id="perfChart"></div>
+    </section>
+
+    <!-- Interactions -->
+    <section class="card glass span-4">
+      <div class="card-head"><span class="label">Interactions</span><span class="sub" id="intSub"></span></div>
+      <div class="big-num sm" id="intBig">—</div>
+      <div id="intBars"></div>
+      <div class="block"><div class="block-title">By content type</div><div id="intType"></div></div>
+    </section>
+
+    <!-- Reach & profile -->
+    <section class="card glass span-4">
+      <div class="card-head"><span class="label">Reach &amp; profile</span><span class="sub" id="reachSub"></span></div>
+      <div class="trio">
+        <div><span class="mini-label">Reached</span><span class="mini-val" id="rpReach">—</span></div>
+        <div><span class="mini-label">Engaged</span><span class="mini-val" id="rpEngaged">—</span></div>
+        <div><span class="mini-label" title="Accounts engaged ÷ accounts reached">Eng. rate</span><span class="mini-val" id="rpRate">—</span></div>
+      </div>
+      <div class="block"><div class="block-title">Accounts reached</div><div id="reachFollow"></div></div>
+      <div class="block"><div class="block-title">Profile link taps</div><div id="linkTaps"></div></div>
+    </section>
+
+    <!-- Audience -->
+    <section class="card glass span-8">
+      <div class="card-head">
+        <span class="label">Audience</span>
+        <div class="seg-ctl small" id="audCtl" role="tablist" aria-label="Audience group">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button role="tab" data-aud="followers">Followers</button>
+          <button role="tab" data-aud="engaged">Engaged</button>
+          <button role="tab" data-aud="reached">Reached</button>
+        </div>
+      </div>
+      <div class="aud-grid">
+        <div><div class="block-title">Age range</div><div class="chart" id="ageChart"></div></div>
+        <div><div class="block-title">Gender</div><div id="genderSeg"></div>
+          <div class="block-title gap">Top countries</div><div id="countryBars"></div></div>
+        <div class="span-all"><div class="block-title">Top cities</div><div id="cityBars"></div></div>
+      </div>
+    </section>
+
+    <h2 class="section-title"><span class="ch">04</span>Content insights</h2>
+
+    <!-- Top content -->
+    <section class="card glass span-12">
+      <div class="card-head">
+        <span class="label">Top content</span>
+        <div class="head-tools">
+          <span class="sub">Click a post for its deep-dive</span>
+          <div class="seg-ctl small" id="sortCtl" role="tablist" aria-label="Sort content">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button role="tab" data-sort="views">Views</button>
+            <button role="tab" data-sort="likes">Likes</button>
+            <button role="tab" data-sort="comments">Comments</button>
+            <button role="tab" data-sort="shares">Shares</button>
+            <button role="tab" data-sort="saved">Saves</button>
+            <button role="tab" data-sort="reposts">Reposts</button>
+            <button role="tab" data-sort="recent">Newest</button>
+          </div>
+        </div>
+      </div>
+      <div class="posts" id="posts-grid"></div>
+      <button class="ghost wide" id="moreBtn" hidden>Show all</button>
+    </section>
+
+    <!-- Topics -->
+    <section class="card glass span-4">
+      <div class="card-head"><span class="label">Topics that work</span><span class="sub" id="topicSub"></span></div>
+      <div class="topics" id="topics"></div>
+      <div class="note" id="topicNote"></div>
+    </section>
+
+    <!-- Best time to post -->
+    <section class="card glass span-4">
+      <div class="card-head">
+        <span class="label">Best time to post</span>
+        <button class="ghost" data-table="heat" aria-pressed="false">Table</button>
+      </div>
+      <div id="heat"></div>
+      <div class="note" id="heatNote"></div>
+    </section>
+
+    <!-- Stories + system -->
+    <section class="card glass span-4 side-stack">
+      <div class="card-head"><span class="label">Stories</span><span class="sub" id="storySub"></span></div>
+      <div id="stories"></div>
+      <div class="card-head second"><span class="label">Connection</span></div>
+      <dl class="sys" id="sys"></dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="footBrand">LiveGlass · Live Instagram Studio</span>
+    <span>Data: official Instagram Graph API. Followers, likes and comments update live. Views, reach, shares, saves and reposts follow Instagram's own processing delay.</span>
+  </footer>
+
+  <!-- Notification drawer -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer glass" id="drawer" role="dialog" aria-labelledby="drawerTitle" aria-hidden="true">
+    <span class="flare-top" aria-hidden="true"></span>
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Notifications<b id="unreadCount"></b></h2>
+      <button class="ghost sm" id="markRead" type="button">Mark all read</button>
+      <button class="icon-btn" id="drawerClose" type="button" aria-label="Close notifications"></button>
+    </div>
+    <div class="filters" id="filters" role="toolbar" aria-label="Filter notifications"></div>
+    <ol class="notif-list" id="notifList"></ol>
+    <div class="drawer-foot">
+      <button class="settings-toggle" id="settingsToggle" type="button" aria-expanded="false" aria-controls="settings">Alert settings</button>
+      <div class="settings" id="settings" hidden></div>
+    </div>
+  </aside>
+
+  <!-- In-app popups -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Post deep-dive -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="ddTitle" hidden>
+    <div class="modal-panel glass">
+      <div class="dd-media"><img id="ddImg" alt=""><a class="ghost dd-open" id="ddOpen" target="_blank" rel="noopener">Open on Instagram</a></div>
+      <div class="dd-body">
+        <div class="dd-top">
+          <div style="flex:1;min-width:0">
+            <div class="label" id="ddTitle">Post deep-dive</div>
+            <div class="dd-cap" id="ddCap"></div>
+            <div class="dd-when" id="ddWhen"></div>
+          </div>
+          <button class="icon-btn" id="ddClose" type="button" aria-label="Close deep-dive"></button>
+        </div>
+        <div><div class="block-title">Compared with your median post</div><div class="dd-grid" id="ddGrid"></div></div>
+        <div><div class="block-title">Rates</div><div class="dd-rates" id="ddRates"></div></div>
+        <div><div class="block-title">Views since tracking started</div><div class="chart" id="ddChart"></div><div class="note" id="ddNote"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily recap -->
+  <div class="modal" id="recapModal" role="dialog" aria-modal="true" aria-labelledby="rcTitle" hidden>
+    <div class="recap-panel glass">
+      <span class="flare" aria-hidden="true"></span>
+      <div class="rc-head">
+        <div><div class="label" id="rcTitle">Daily recap</div><div class="rc-date" id="rcDate"></div></div>
+        <button class="icon-btn" id="rcClose" type="button" aria-label="Close recap"></button>
+      </div>
+      <div id="rcBody"></div>
+      <div class="rc-actions"><button class="ghost" id="rcDownload" type="button">Download story image · 1080×1920</button><span class="sub" id="rcNote"></span></div>
+    </div>
+  </div>
+
+  <!-- Counter mode -->
+  <div class="counter-mode" id="counterMode" hidden>
+    <div class="cm-inner glass">
+      <button class="icon-btn cm-close" id="cmClose" title="Exit (Esc)"></button>
+      <div class="cm-profile"><span class="avatar xl"><img id="cmAvatar" alt="" hidden><span id="cmFallback">LG</span></span></div>
+      <div class="cm-handle" id="cmHandle">@—</div>
+      <div class="eyebrow center">Live follower count</div>
+      <div class="odo-wrap center"><div class="odometer xl" id="cmOdo"></div><div class="float-layer" id="cmFloat"></div></div>
+      <div class="cm-chips"><span class="chip" id="cmToday"></span><span class="live-pill" id="cmLive"><span class="dot"></span><span>Live</span></span></div>
+    </div>
+  </div>
+
+  <script src="demo-engine.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
