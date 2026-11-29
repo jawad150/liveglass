@@ -1,0 +1,43 @@
+{
+  "name": "liveglass",
+  "version": "1.0.0",
+  "description": "A cinematic, real-time Instagram analytics dashboard: live follower counter, Reels launch tracking, viral radar and animated desktop notifications. Self-hosted, zero dependencies.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check lib/live.js && node --check lib/notify.js && node --check lib/instagram.js && node --check public/demo-engine.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "instagram",
+    "instagram-analytics",
+    "instagram-graph-api",
+    "instagram-insights",
+    "follower-counter",
+    "live-follower-count",
+    "reels",
+    "dashboard",
+    "real-time",
+    "analytics-dashboard",
+    "creator-tools",
+    "content-creator",
+    "self-hosted",
+    "glassmorphism",
+    "liquid-glass",
+    "windows-notifications"
+  ],
+  "homepage": "https://jawad150.github.io/liveglass/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jawad150/liveglass.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jawad150/liveglass/issues"
+  },
+  "author": "jawad150 (https://github.com/jawad150)",
+  "license": "MIT",
+  "private": true
+}

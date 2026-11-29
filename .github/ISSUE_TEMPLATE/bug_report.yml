@@ -1,0 +1,28 @@
+name: Bug report
+description: Something is broken or shows the wrong number
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead? Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: env
+    attributes:
+      label: OS, Node version and browser
+      placeholder: Windows 11, Node 22, Chrome 131
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Live data, Demo mode, Live demo website]
+  - type: markdown
+    attributes:
+      value: "**Never paste your access token or the contents of `.env` or `data/` in an issue.**"

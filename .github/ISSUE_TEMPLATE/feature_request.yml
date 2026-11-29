@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an idea for LiveGlass
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the feature and the problem it solves for you as a creator.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Mockups, links or examples from other tools.
