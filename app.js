@@ -50,7 +50,16 @@ const ui = {
 };
 
 const RANGE_LABEL = { today: 'Today', d7: 'Last 7 days', d30: 'Last 30 days' };
-const PREV_LABEL = { today: 'vs yesterday', d7: 'vs prior 7 days', d30: 'vs prior 30 days' };
+// Instagram's "today" runs on Pacific time, so outside US Pacific it starts at a local hour other than midnight
+const TIME_SHORT = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+function rangeLabel() {
+  if (ui.range !== 'today') return RANGE_LABEL[ui.range];
+  const since = S && S.ranges && S.ranges.today && S.ranges.today.since;
+  if (!since || since === startOfDay(since)) return 'Today';
+  const t = TIME_SHORT.format(since).replace(':00', '');
+  return startOfDay(since) < startOfDay(Date.now()) ? `Since ${t} yesterday` : `Since ${t} today`;
+}
+const PREV_LABEL = { today: 'vs all of yesterday', d7: 'vs prior 7 days', d30: 'vs prior 30 days' };
 const TYPE_LABEL = { REEL: 'Reels', REELS: 'Reels', POST: 'Posts', FEED: 'Posts', STORY: 'Stories', CAROUSEL_CONTAINER: 'Carousels', AD: 'Ads', IGTV: 'Video' };
 const TYPE_COLOR = { REEL: 'var(--s1)', POST: 'var(--s2)', STORY: 'var(--s3)' };
 const LINK_LABEL = { BIO_LINK_CLICKED: 'Bio link', CALL: 'Call', DIRECTION: 'Directions', EMAIL: 'Email', TEXT: 'Text', BOOK_NOW: 'Book now', INSTANT_EXPERIENCE: 'Instant experience' };
@@ -411,7 +420,7 @@ function renderViews() {
   const r = R();
   const m = r.metrics || {};
   const b = r.breakdowns || {};
-  $('viewsRange').textContent = RANGE_LABEL[ui.range];
+  $('viewsRange').textContent = rangeLabel();
   tween($('viewsBig'), m.views, full);
   setDelta($('viewsDelta'), m.views, r.prev && r.prev.views);
   segmented($('viewsFollow'), { label: 'Views by audience', fmt: full, parts: followParts(b.viewsByFollow) });
@@ -495,7 +504,7 @@ function renderInteractions() {
   const r = R();
   const m = r.metrics || {};
   const b = r.breakdowns || {};
-  $('intSub').textContent = RANGE_LABEL[ui.range];
+  $('intSub').textContent = rangeLabel();
   tween($('intBig'), m.total_interactions, full);
   const rows = [['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['saves', 'Saves'], ['replies', 'Story replies']];
   hbars($('intBars'), { fmt: exact, items: rows.filter(([k]) => m[k] != null).map(([k, l]) => ({ key: k, label: l, value: m[k] || 0 })) });
@@ -533,7 +542,7 @@ function renderReach() {
   const r = R();
   const m = r.metrics || {};
   const b = r.breakdowns || {};
-  $('reachSub').textContent = RANGE_LABEL[ui.range];
+  $('reachSub').textContent = rangeLabel();
   $('rpReach').textContent = exact(m.reach);
   $('rpEngaged').textContent = exact(m.accounts_engaged);
   $('rpRate').textContent = m.reach ? `${(((m.accounts_engaged || 0) / m.reach) * 100).toFixed(1)}%` : '—';
@@ -1017,7 +1026,7 @@ function renderConversion() {
   const r = R();
   const m = r.metrics || {};
   const b = r.breakdowns || {};
-  $('convSub').textContent = RANGE_LABEL[ui.range];
+  $('convSub').textContent = rangeLabel();
   const fu = b.follows;
   const conv = fu && m.views ? ((fu.FOLLOWER || 0) / m.views) * 1000 : null;
   $('convBig').textContent = ok(conv) ? conv.toFixed(conv < 10 ? 2 : 1) : '—';
